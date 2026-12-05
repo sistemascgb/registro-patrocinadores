@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programación de staff externo · Bellavista Golf & Country Club</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#f6f5f1;--tx:#1d2a24;--mu:#5c6b63;--ac:#1f5a3d;--bd:#d6d9d2;--er:#a3271f;--ok:#1f5a3d}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);font-weight:600}
+h1{font-size:26px;margin:4px 0 6px}.muted,.hint{color:var(--mu);font-size:14px;margin:4px 0}
+fieldset{border:1px solid var(--bd);border-radius:10px;background:#fff;margin:16px 0;padding:14px 16px;min-width:0}
+legend{font-weight:700;padding:0 6px}legend .n{color:var(--ac);margin-right:8px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=email],input[type=time],select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:70px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.pers{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:12px 0;background:#fcfcfa}
+.pers>h3{margin:0 0 2px;font-size:15px;color:var(--ac)}
+.jor{border:1px dashed var(--bd);border-radius:8px;padding:8px 10px;margin:10px 0;background:#fff}
+.jor h4{margin:0 0 2px;font-size:13px;color:var(--mu)}
+button{font:inherit;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);padding:8px 14px;cursor:pointer}
+button.primary{background:var(--ac);color:#fff;width:100%;padding:14px;font-weight:700;margin-top:10px}
+button.link{border:0;color:var(--er);padding:2px 0;font-size:13px}
+button:disabled{opacity:.6;cursor:wait}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0}.check input{margin-top:5px}
+.note{border-radius:8px;padding:12px 14px;margin:14px 0}.note.err{background:#fbeceb;border:1px solid var(--er);color:var(--er)}.note.ok{background:#e9f3ee;border:1px solid var(--ok)}.note.warn{background:#fff6e0;border:1px solid #c9a227}
+[hidden]{display:none!important}
+.req-m::after{content:" *";color:var(--er)}
+.bad{border-color:var(--er)!important;background:#fff7f6}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">Para responsables internos</div>
+<h1>Programación de staff externo</h1>
+<p class="muted">Registre a las personas externas y sus jornadas. Recursos Humanos revisa la programación y autoriza el acceso; el pase llega al correo de cada trabajador. Los campos con * son obligatorios.</p>
+<form id="f" novalidate>
+<div class="hp" aria-hidden="true"><label>No llenar<input type="text" id="web" tabindex="-1" autocomplete="off"></label></div>
+
+<fieldset><legend><span class="n">01</span>Departamento y responsable</legend>
+<div class="grid">
+<div><label class="req-m" for="depto">Departamento</label><select id="depto"></select></div>
+<div><label class="req-m" for="rnom">Nombre de quien programa</label><input type="text" id="rnom" maxlength="120" autocomplete="name"></div>
+<div><label class="req-m" for="rmail">Correo de quien programa</label><input type="email" id="rmail" maxlength="120" autocomplete="email" inputmode="email"></div>
+</div>
+<label for="motivo">Motivo de la programación</label><input type="text" id="motivo" maxlength="200" placeholder="Ej. Apoyo en eventos del mes">
+</fieldset>
+
+<fieldset><legend><span class="n">02</span>Personas y jornadas</legend>
+<div id="aviso-cat" class="note warn" hidden>No se pudo cargar la lista de eventos. Puede describir la actividad en cada jornada.</div>
+<p class="hint">Agregue a cada persona con sus jornadas. En cada jornada elija el evento de la lista o describa la guardia o actividad.</p>
+<div id="pers"></div><button type="button" id="add-p">+ Agregar persona</button></fieldset>
+
+<fieldset><legend><span class="n">03</span>Confirmación</legend>
+<label class="check"><input type="checkbox" id="priv"><span class="req-m">He leído el <a href="https://www.bellavista.club/avisodeprivacidad" target="_blank" rel="noopener noreferrer">Aviso de Privacidad</a> y acepto que Bellavista Golf &amp; Country Club utilice los datos personales capturados para gestionar esta programación de acceso.</span></label></fieldset>
+
+<div id="err" class="note err" hidden role="alert"></div>
+<button class="primary" type="submit" id="enviar">Enviar programación</button>
+</form>
+<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Programación recibida</h2><p>Su programación quedó registrada con el folio <b id="folio"></b>. Recursos Humanos la revisará; enviarla no autoriza el acceso.</p><button type="button" onclick="location.reload()">Registrar otra programación</button></div>
+</main>
+<script>
+/* ===== Configuración ===== */
+const SB='https://bomtjgryqgglxnjxrxdt.supabase.co';
+const SB_KEY='sb_publishable_JbdqHS8aLw8AHGpSUYlSSw_wct5q2Wr';   /* llave pública: solo registra y lee la lista de eventos */
+const AREAS=['Coordinación de Fomento Deportivo','Coordinación de Gimnasio','Coordinación de Tenis','Coordinación de Ludoteca','Coordinación de Golf','Ludoteca','Fomento Deportivo','Eventos y patrocinios','Mantenimiento','Alimentos y bebidas','Albercas','Golf','Casa Club'];
+const MAX_P=30,MAX_J=20;
+/* ========================== */
+const $=s=>document.querySelector(s);
+const mailOk=v=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
+const telOk=v=>/^\d{10}$/.test(String(v||'').replace(/\D/g,''));
+const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
+function maskFecha(i){i.addEventListener('input',()=>{let v=i.value.replace(/\D/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);i.value=v;});}
+function isoFecha(s){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s||'');if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];const t=new Date(y,mo-1,d);if(t.getFullYear()!==y||t.getMonth()!==mo-1||t.getDate()!==d)return null;return `${m[3]}-${m[2]}-${m[1]}`;}
+const verFecha=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?`${m[3]}/${m[2]}/${m[1]}`:'';};
+$('#depto').innerHTML='<option value="">Elija…</option>'+AREAS.map(a=>`<option>${a}</option>`).join('');
+/* Lista de eventos publicada por el club en Supabase */
+let EVENTOS=[];
+async function cargarEventos(){
+ try{const r=await fetch(`${SB}/rest/v1/eventos_publicos?select=id,nombre,fini,ffin&order=fini.asc&limit=500`,{headers:{apikey:SB_KEY}});
+  if(!r.ok)throw new Error('HTTP '+r.status);EVENTOS=(await r.json()).filter(e=>e&&e.id&&e.nombre);
+  if(!EVENTOS.length)$('#aviso-cat').hidden=false;
+ }catch(e){EVENTOS=[];$('#aviso-cat').hidden=false;}
+ document.querySelectorAll('select[data-n=evento]').forEach(llenarEventos);
+}
+function llenarEventos(sel){const cur=sel.value;sel.textContent='';
+ const o0=document.createElement('option');o0.value='';o0.textContent='Otra actividad (describir abajo)';sel.appendChild(o0);
+ EVENTOS.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.nombre+(e.fini?' · '+verFecha(e.fini)+(e.ffin&&e.ffin!==e.fini?' al '+verFecha(e.ffin):''):'');sel.appendChild(o);});
+ sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';}
+/* Personas y jornadas */
+function campo(lbl,tipo,n,opts={}){const w=document.createElement('div');const l=document.createElement('label');l.textContent=lbl;if(opts.req)l.className='req-m';let i;
+ if(tipo==='select'){i=document.createElement('select');}else{i=document.createElement('input');i.type=tipo==='fecha'?'text':tipo;i.maxLength=opts.max||160;}
+ i.dataset.n=n;if(tipo==='fecha'){i.inputMode='numeric';i.maxLength=10;i.placeholder='dd/mm/aaaa';i.autocomplete='off';maskFecha(i);}
+ if(opts.ph)i.placeholder=opts.ph;l.appendChild(i);w.appendChild(l);return w;}
+function jornada(pers){const box=pers.querySelector('.jors');if(box.children.length>=MAX_J)return;
+ const d=document.createElement('div');d.className='jor';const h=document.createElement('h4');d.appendChild(h);
+ const e=campo('Evento','select','evento');const sel=e.querySelector('select');llenarEventos(sel);d.appendChild(e);
+ const act=campo('Guardia o actividad (si no es un evento de la lista)','text','actividad',{max:160});d.appendChild(act);
+ const g=document.createElement('div');g.className='grid';
+ g.appendChild(campo('Función','text','funcion',{req:1,max:120}));g.appendChild(campo('Fecha','fecha','fecha',{req:1}));
+ g.appendChild(campo('Hora de inicio','time','hini',{req:1}));g.appendChild(campo('Hora de término','time','hfin',{req:1}));d.appendChild(g);
+ d.appendChild(campo('Observaciones (opcional)','text','obs',{max:200}));
+ const b=document.createElement('button');b.type='button';b.className='link';b.textContent='Quitar jornada';b.onclick=()=>{d.remove();renumJ(pers)};d.appendChild(b);
+ box.appendChild(d);renumJ(pers);}
+function renumJ(pers){[...pers.querySelectorAll('.jors>.jor')].forEach((d,i)=>d.querySelector('h4').textContent='Jornada '+(i+1));}
+function persona(){const box=$('#pers');if(box.children.length>=MAX_P)return;
+ const p=document.createElement('div');p.className='pers';const h=document.createElement('h3');p.appendChild(h);
+ const g=document.createElement('div');g.className='grid';
+ g.appendChild(campo('Nombre completo','text','nombre',{req:1,max:120}));g.appendChild(campo('Teléfono (10 dígitos)','tel','tel',{req:1,max:20}));
+ g.appendChild(campo('Correo donde recibirá su pase','email','correo',{req:1,max:120}));g.appendChild(campo('Puesto o función general (opcional)','text','puesto',{max:120}));p.appendChild(g);
+ const jb=document.createElement('div');jb.className='jors';p.appendChild(jb);
+ const bj=document.createElement('button');bj.type='button';bj.textContent='+ Agregar jornada';bj.onclick=()=>jornada(p);p.appendChild(bj);
+ const q=document.createElement('button');q.type='button';q.className='link';q.style.marginLeft='12px';q.textContent='Quitar persona';q.onclick=()=>{p.remove();renumP()};p.appendChild(q);
+ box.appendChild(p);renumP();jornada(p);}
+function renumP(){[...$('#pers').children].forEach((p,i)=>p.querySelector('h3').textContent='Persona '+(i+1));}
+$('#add-p').onclick=persona;persona();cargarEventos();
+function err(m,el){const e=$('#err');e.textContent=m;e.hidden=!m;document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));if(m){if(el){el.classList.add('bad');try{el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}catch(_){}}else e.scrollIntoView({block:'center'});}return false;}
+const val=(root,n)=>{const i=root.querySelector(`[data-n=${n}]`);return i?i.value.trim():'';};
+const el=(root,n)=>root.querySelector(`[data-n=${n}]`);
+$('#f').onsubmit=async e=>{e.preventDefault();err('');
+ if($('#web').value)return;
+ if(!$('#depto').value)return err('Elija el departamento.',$('#depto'));
+ if(!$('#rnom').value.trim())return err('Escriba el nombre de quien programa.',$('#rnom'));
+ if(!mailOk($('#rmail').value.trim()))return err('Escriba un correo válido de quien programa.',$('#rmail'));
+ const bloques=[...$('#pers').children];if(!bloques.length)return err('Agregue al menos una persona con jornadas.');
+ const personas=[],vistos=new Set();let primera=null;
+ for(const [pi,p] of bloques.entries()){
+  const nom=val(p,'nombre'),n=nom||('Persona '+(pi+1));
+  if(!nom)return err('Persona '+(pi+1)+': escriba el nombre.',el(p,'nombre'));
+  if(vistos.has(norm(nom)))return err('El nombre «'+nom+'» está repetido.',el(p,'nombre'));vistos.add(norm(nom));
+  const tel=val(p,'tel').replace(/\D/g,'');if(!telOk(tel))return err(n+': el teléfono debe tener 10 dígitos.',el(p,'tel'));
+  const correo=val(p,'correo');if(!mailOk(correo))return err(n+': escriba el correo donde recibirá su pase.',el(p,'correo'));
+  const js=[...p.querySelectorAll('.jors>.jor')];if(!js.length)return err(n+': agregue al menos una jornada.',p);
+  const jornadas=[];
+  for(const [ji,j] of js.entries()){const k=n+', jornada '+(ji+1)+': ';
+   const evId=val(j,'evento'),act=val(j,'actividad'),fun=val(j,'funcion'),f=isoFecha(val(j,'fecha')),hi=val(j,'hini'),hf=val(j,'hfin');
+   if(!evId&&!act)return err(k+'elija un evento o describa la guardia o actividad.',el(j,'evento'));
+   if(!fun)return err(k+'escriba la función.',el(j,'funcion'));
+   if(!f)return err(k+'escriba la fecha con formato dd/mm/aaaa.',el(j,'fecha'));
+   if(!hi)return err(k+'indique la hora de inicio.',el(j,'hini'));
+   if(!hf)return err(k+'indique la hora de término.',el(j,'hfin'));
+   if(hf<=hi)return err(k+'la hora de término debe ser posterior a la de inicio.',el(j,'hfin'));
+   if(!primera||f<primera)primera=f;
+   jornadas.push({eventoId:evId||null,actividad:evId?'':act,funcion:fun,fecha:f,hini:hi,hfin:hf,obs:val(j,'obs')});
+  }
+  personas.push({nueva:{nombre:nom,tel,correo,puesto:val(p,'puesto'),idNomina:'',tipoNomina:''},correoPase:correo,jornadas});
+ }
+ if(!$('#priv').checked)return err('Acepte el Aviso de Privacidad para enviar la programación.',$('#priv'));
+ const datos={tipo:'staff',departamento:$('#depto').value,mes:primera.slice(0,7),motivo:$('#motivo').value.trim(),responsable:{nombre:$('#rnom').value.trim(),correo:$('#rmail').value.trim()},personas,origen:'formulario-externo',folio:'EXT-ST-'+Date.now().toString(36).toUpperCase()};
+ const b=$('#enviar');b.disabled=true;b.textContent='Enviando…';
+ try{const r=await fetch(`${SB}/rest/v1/registros_staff`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({datos})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  $('#f').hidden=true;$('#folio').textContent=datos.folio;$('#listo').hidden=false;window.scrollTo({top:0});
+ }catch(x){console.error(x);err('No se pudo enviar la programación. Revise su conexión e intente de nuevo. Si el problema continúa, avise al club.');b.disabled=false;b.textContent='Enviar programación';}
+};
+</script>
+</body>
+</html>

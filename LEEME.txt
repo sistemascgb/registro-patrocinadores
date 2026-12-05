@@ -1,0 +1,43 @@
+ACCESOS BELLAVISTA · PAQUETE DE FORMULARIOS (proveedores y staff externo)
+
+QUÉ HAY AQUÍ
+  supabase/01-tablas-y-seguridad.sql   Crea las tablas, la seguridad y el espacio privado de fotos.
+  supabase/02-catalogo-de-eventos.sql  Publica la lista de eventos que usa el formulario de staff.
+  repo/proveedores/index.html          Formulario de proveedores.
+  repo/staff/index.html                Formulario de staff externo.
+
+PASO 1 · SUPABASE (una sola vez, 3 minutos)
+  1. Entre a supabase.com > proyecto de Accesos Bellavista > SQL Editor > New query.
+  2. Abra 01-tablas-y-seguridad.sql, copie TODO, péguelo y pulse Run.
+     Al final debe mostrar las tablas con seguridad_activada = true.
+  3. Repita con 02-catalogo-de-eventos.sql (nueva consulta, pegar, Run).
+  Se pueden volver a ejecutar sin riesgo.
+
+PASO 2 · GITHUB PAGES
+  1. Entre al repositorio sistemascgb/registro-patrocinadores en GitHub.
+  2. Add file > Upload files. Arrastre las carpetas "proveedores" y "staff" (de la carpeta repo)
+     tal cual, con su index.html dentro de cada una. Commit changes.
+  3. En 1 o 2 minutos quedan en:
+       https://sistemascgb.github.io/registro-patrocinadores/proveedores/
+       https://sistemascgb.github.io/registro-patrocinadores/staff/
+     Esos son los enlaces que se mandan; no dependen de Claude.
+
+PASO 3 · PROBAR
+  Llene cada formulario con datos ficticios. El registro aparece en Supabase > Table Editor
+  (registros_proveedor / registros_staff). Después pida a Claude "trae los pendientes de Supabase",
+  pegue el bloque en la plataforma > Logística de patrocinios > Registros externos, revise e importe.
+  Borre los registros de prueba en Table Editor.
+
+NOTAS
+  - Foto de identificación: se guarda en un espacio PRIVADO de Supabase (Storage > ine-proveedores);
+    no tiene enlace público. RH la consulta desde ahí. Para quitar la foto del formulario, en
+    proveedores/index.html cambie  const FOTO_INE=true;  por  const FOTO_INE=false;
+  - Lista de eventos del staff: cuando cambie el catálogo, la plataforma genera el script actualizado
+    (Registros externos > Lista de eventos para el formulario de staff). Se pega en el SQL Editor.
+  - Las áreas del menú están en la constante AREAS de cada formulario; deben coincidir con el área
+    de un usuario responsable en la plataforma para que la programación de staff se asigne sola.
+  - Los formularios solo pueden REGISTRAR; nadie de fuera puede leer ni modificar registros.
+  - Un formulario público puede recibir basura o correo no deseado. Si ocurre, se agrega un captcha.
+  - No se probó desde mi espacio de trabajo la subida real de la foto ni el envío a Supabase
+    (la red está limitada). Hagan la prueba del paso 3 antes de compartir los enlaces.
+  - Aún no hay aviso automático por correo ni la plataforma fuera de Claude: son fases siguientes.
