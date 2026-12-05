@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registro de patrocinadores · Bellavista Golf & Country Club</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#f6f5f1;--tx:#1d2a24;--mu:#5c6b63;--ac:#1f5a3d;--bd:#d6d9d2;--er:#a3271f;--ok:#1f5a3d}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);font-weight:600}
+h1{font-size:26px;margin:4px 0 6px}.muted,.hint{color:var(--mu);font-size:14px;margin:4px 0}
+fieldset{border:1px solid var(--bd);border-radius:10px;background:#fff;margin:16px 0;padding:14px 16px}
+legend{font-weight:700;padding:0 6px}legend .n{color:var(--ac);margin-right:8px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=email],input[type=number],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:80px}
+.row{border:1px dashed var(--bd);border-radius:8px;padding:8px 10px;margin:10px 0;background:#fafaf7}
+.row h4{margin:0 0 2px;font-size:13px;color:var(--mu)}
+button{font:inherit;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);padding:8px 14px;cursor:pointer}
+button.primary{background:var(--ac);color:#fff;width:100%;padding:14px;font-weight:700;margin-top:10px}
+button.link{border:0;color:var(--er);padding:2px 0;font-size:13px}
+button:disabled{opacity:.6;cursor:wait}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0}.check input{margin-top:5px}
+.radios{display:flex;gap:18px;margin:6px 0}.radios label{display:flex;gap:6px;align-items:center;font-weight:500;margin:0}
+.q{margin:14px 0}.q-t{font-weight:600}
+.note{border-radius:8px;padding:12px 14px;margin:14px 0}.note.err{background:#fbeceb;border:1px solid var(--er);color:var(--er)}.note.ok{background:#e9f3ee;border:1px solid var(--ok)}.note.warn{background:#fff6e0;border:1px solid #c9a227}
+[hidden]{display:none!important}
+.req-m::after{content:" *";color:var(--er)}
+</style>
+</head>
+<body>
+<main id="app">
+<div class="eyebrow">Registro de patrocinadores</div>
+<h1 id="titulo">Bellavista Golf &amp; Country Club</h1>
+<p class="muted">Llene este formulario con los datos de su empresa. Enviarlo no autoriza el acceso: el club revisa cada solicitud y le confirma por correo.</p>
+<div id="aviso-enlace" class="note warn" hidden><b>Enlace no válido.</b> Pida al club el enlace vigente de su torneo.</div>
+<form id="f" novalidate hidden>
+<fieldset><legend><span class="n">01</span>Empresa registrada</legend>
+<label class="req-m" for="razon">Razón social</label><input type="text" id="razon" maxlength="160" autocomplete="organization"></fieldset>
+
+<fieldset><legend><span class="n">02</span>Responsable y contacto</legend>
+<p class="hint">Teléfono de 10 dígitos y correo. Cada responsable recibe su propio pase.</p>
+<div id="resp"></div><button type="button" data-add="resp">+ Agregar responsable</button></fieldset>
+
+<fieldset><legend><span class="n">03</span>Participantes</legend>
+<p class="hint">Si un participante no tiene correo, su pase llega al responsable.</p>
+<div id="part"></div><button type="button" data-add="part">+ Agregar participante</button>
+<label class="check"><input type="checkbox" id="idok"><span class="req-m">Cada persona presentará identificación oficial vigente en caseta.</span></label></fieldset>
+
+<fieldset><legend><span class="n">04</span>Vehículos</legend>
+<p class="hint">Cada vehículo ocupa capacidad del turno.</p>
+<div id="veh"></div><button type="button" data-add="veh">+ Agregar vehículo</button></fieldset>
+
+<fieldset><legend><span class="n">05</span>Materiales y equipo que ingresarán al campo</legend>
+<p class="hint">Agregue cada artículo por separado. Ejemplo: Carpa de 3 × 3 m, 2 piezas.</p>
+<div id="obj"></div><button type="button" data-add="obj">+ Agregar artículo</button></fieldset>
+
+<fieldset><legend><span class="n">06</span>Montaje, descarga y desmontaje</legend>
+<div class="q"><div class="q-t req-m">¿Va a realizar algún montaje?</div>
+<div class="radios"><label><input type="radio" name="mont" value="si">Sí</label><label><input type="radio" name="mont" value="no">No</label></div>
+<div id="mont-d" hidden><label class="req-m" for="mont-desc">Describa qué va a instalar</label><textarea id="mont-desc" maxlength="1200"></textarea></div></div>
+<div class="q"><div class="q-t req-m">¿Necesita un turno para descargar materiales?</div>
+<p class="hint">Si solo ingresará personal o llevará material que puede trasladar sin usar la zona de descarga, seleccione No.</p>
+<div class="radios"><label><input type="radio" name="desc" value="si">Sí</label><label><input type="radio" name="desc" value="no">No</label></div></div>
+<div class="q"><div class="q-t req-m">¿Necesita apoyo para el desmontaje o retiro de sus materiales?</div>
+<div class="radios"><label><input type="radio" name="apoyo" value="si">Sí</label><label><input type="radio" name="apoyo" value="no">No</label></div>
+<div id="apoyo-d" hidden><label class="req-m" for="apoyo-txt">¿Qué apoyo requiere y para cuántas personas o materiales?</label><input type="text" id="apoyo-txt" maxlength="300"></div></div></fieldset>
+
+<fieldset><legend><span class="n">07</span>Observaciones</legend>
+<textarea id="obs" aria-label="Observaciones" maxlength="1200"></textarea>
+<label class="check"><input type="checkbox" id="priv"><span class="req-m">He leído el Aviso de Privacidad y acepto que Bellavista Golf &amp; Country Club utilice mis datos personales para gestionar mi solicitud de acceso.</span></label></fieldset>
+
+<div id="err" class="note err" hidden role="alert"></div>
+<button class="primary" type="submit" id="enviar">Enviar registro</button>
+</form>
+<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Registro recibido</h2><p>Su solicitud quedó registrada con el folio <b id="folio"></b>. Enviarla no autoriza el acceso: el club la revisará y se pondrá en contacto con usted.</p></div>
+</main>
+<script>
+const SB_URL='https://bomtjgryqgglxnjxrxdt.supabase.co/rest/v1/registros_patrocinio';
+const SB_KEY='sb_publishable_JbdqHS8aLw8AHGpSUYlSSw_wct5q2Wr';
+const $=s=>document.querySelector(s);
+const evento=(new URLSearchParams(location.search).get('evento')||'').trim().slice(0,120);
+const CAMPOS={
+ resp:{max:4,min:1,titulo:'Responsable',c:[['nombre','Nombre completo','text'],['tel','Teléfono (10 dígitos)','tel'],['correo','Correo','email']]},
+ part:{max:16,min:0,titulo:'Participante',c:[['nombre','Nombre completo','text'],['correo','Correo (opcional)','email']]},
+ veh:{max:6,min:0,titulo:'Vehículo',c:[['marca','Marca','text'],['modelo','Modelo','text'],['color','Color','text'],['placas','Placas','text']]},
+ obj:{max:40,min:0,titulo:'Artículo',c:[['desc','Descripción','text'],['cant','Cantidad','number'],['medidas','Medidas (cuando aplique)','text'],['marca','Marca (opcional)','text']]}
+};
+function fila(k){const cfg=CAMPOS[k],box=$('#'+k);if(box.children.length>=cfg.max)return;
+ const d=document.createElement('div');d.className='row';
+ const h=document.createElement('h4');h.textContent=cfg.titulo+' '+(box.children.length+1);d.appendChild(h);
+ cfg.c.forEach(([n,t,tipo])=>{const l=document.createElement('label');l.textContent=t;const i=document.createElement('input');i.type=tipo;i.dataset.n=n;i.maxLength=160;if(tipo==='number')i.min=1;if(n==='placas')i.style.textTransform='uppercase';l.appendChild(i);d.appendChild(l);});
+ if(box.children.length>=cfg.min&&!(k==='resp'&&box.children.length===0)){const b=document.createElement('button');b.type='button';b.className='link';b.textContent='Quitar';b.onclick=()=>{d.remove();renum(k)};d.appendChild(b);}
+ box.appendChild(d);}
+function renum(k){[...$('#'+k).children].forEach((d,i)=>d.querySelector('h4').textContent=CAMPOS[k].titulo+' '+(i+1));}
+function leer(k){return [...$('#'+k).children].map(d=>{const o={};d.querySelectorAll('input').forEach(i=>o[i.dataset.n]=i.value.trim());return o}).filter(o=>Object.values(o).some(v=>v));}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>fila(b.dataset.add));
+fila('resp');
+const radio=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value==='si':null};
+['mont','apoyo'].forEach(n=>document.querySelectorAll(`input[name=${n}]`).forEach(r=>r.onchange=()=>{$('#'+n+'-d').hidden=radio(n)!==true;}));
+if(!evento){$('#aviso-enlace').hidden=false}else{$('#titulo').textContent=evento;$('#f').hidden=false;}
+function err(m){const e=$('#err');e.textContent=m;e.hidden=!m;if(m)e.scrollIntoView({block:'center'});}
+const mailOk=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+$('#f').onsubmit=async e=>{e.preventDefault();err('');
+ if(!$('#razon').value.trim())return err('Escriba la razón social.');
+ const resp=leer('resp').map(p=>({...p,tel:(p.tel||'').replace(/\D/g,''),responsable:true}));
+ if(!resp.length)return err('Agregue al menos un responsable.');
+ for(const p of resp){if(!p.nombre)return err('Cada responsable necesita nombre.');if(p.tel.length!==10)return err('El teléfono de cada responsable debe tener 10 dígitos.');if(!mailOk(p.correo||''))return err('Escriba un correo válido para cada responsable.');}
+ const part=leer('part').map(p=>({...p,tel:'',responsable:false}));
+ for(const p of part){if(!p.nombre)return err('Cada participante necesita nombre.');if(p.correo&&!mailOk(p.correo))return err('Revise el correo de los participantes.');}
+ if(!$('#idok').checked)return err('Confirme que cada persona presentará identificación oficial.');
+ const rm=radio('mont'),rd=radio('desc'),ra=radio('apoyo');
+ if(rm===null||rd===null||ra===null)return err('Responda las tres preguntas de montaje, descarga y desmontaje.');
+ if(rm&&!$('#mont-desc').value.trim())return err('Describa qué va a instalar.');
+ if(ra&&!$('#apoyo-txt').value.trim())return err('Indique qué apoyo requiere.');
+ if(!$('#priv').checked)return err('Acepte el aviso de privacidad.');
+ const datos={empresa:{razon:$('#razon').value.trim()},personas:resp.concat(part),idConfirmada:true,vehiculos:leer('veh'),objetosCampo:leer('obj').map(m=>({...m,cant:+m.cant||1})),montaje:{v:2,realiza:rm,descripcion:rm?$('#mont-desc').value.trim():'',descarga:rd,apoyo:ra,apoyoDetalle:ra?$('#apoyo-txt').value.trim():''},obs:$('#obs').value.trim(),origen:'formulario-externo',folio:'EXT-'+Date.now().toString(36).toUpperCase()};
+ const b=$('#enviar');b.disabled=true;b.textContent='Enviando…';
+ try{const r=await fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({evento,datos})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const folio=datos.folio;
+  $('#f').hidden=true;$('#folio').textContent=folio;$('#listo').hidden=false;window.scrollTo({top:0});
+ }catch(x){err('No se pudo enviar el registro. Revise su conexión e intente de nuevo. Si el problema continúa, avise al club.');b.disabled=false;b.textContent='Enviar registro';}
+};
+</script>
+</body>
+</html>
