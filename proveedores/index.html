@@ -6,6 +6,7 @@
 <title>Solicitud de acceso de proveedores · Bellavista Golf & Country Club</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
+.logo{display:block;width:140px;max-width:45%;height:auto;margin:0 auto 14px}
 :root{--bg:#f6f5f1;--tx:#1d2a24;--mu:#5c6b63;--ac:#1f5a3d;--bd:#d6d9d2;--er:#a3271f;--ok:#1f5a3d}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
@@ -37,7 +38,7 @@ button:disabled{opacity:.6;cursor:wait}
 </head>
 <body>
 <main id="app">
-<div class="eyebrow">Formulario de proveedores</div>
+<img class="logo" src="../assets/logo.png" alt="Bellavista Golf &amp; Country Club" width="140" onerror="this.hidden=true"><div class="eyebrow">Formulario de proveedores</div>
 <h1>Solicitud de acceso de proveedores</h1>
 <p class="muted">Para entregas, servicios, instalaciones y paquetería. Los campos con * son obligatorios. Enviar la solicitud no autoriza el acceso: el club la revisa y le confirma por correo.</p>
 <form id="f" novalidate>
@@ -114,7 +115,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div id="err" class="note err" hidden role="alert"></div>
 <button class="primary" type="submit" id="enviar">Enviar solicitud</button>
 </form>
-<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Solicitud recibida</h2><p>Su solicitud quedó registrada con el folio <b id="folio"></b>. Enviarla no autoriza el acceso: Recursos Humanos la revisará y recibirá la confirmación y el pase por correo.</p><button type="button" onclick="location.reload()">Registrar otra solicitud</button></div>
+<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Solicitud recibida</h2><p>Su solicitud quedó registrada con el folio <b id="folio"></b>. Enviarla no autoriza el acceso: Recursos Humanos la revisará. Recibirá por correo la confirmación y después la respuesta. Conserve su folio.</p><button type="button" onclick="location.reload()">Registrar otra solicitud</button></div>
 </main>
 <script>
 /* ===== Configuración ===== */

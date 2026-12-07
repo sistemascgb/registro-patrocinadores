@@ -6,6 +6,7 @@
 <title>Registro de patrocinadores · Bellavista Golf & Country Club</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
+.logo{display:block;width:140px;max-width:45%;height:auto;margin:0 auto 14px}
 :root{--bg:#f6f5f1;--tx:#1d2a24;--mu:#5c6b63;--ac:#1f5a3d;--bd:#d6d9d2;--er:#a3271f;--ok:#1f5a3d}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
@@ -32,7 +33,7 @@ button:disabled{opacity:.6;cursor:wait}
 </head>
 <body>
 <main id="app">
-<div class="eyebrow">Registro de patrocinadores</div>
+<img class="logo" src="assets/logo.png" alt="Bellavista Golf &amp; Country Club" width="140" onerror="this.hidden=true"><div class="eyebrow">Registro de patrocinadores</div>
 <h1 id="titulo">Bellavista Golf &amp; Country Club</h1>
 <p class="muted">Llene este formulario con los datos de su empresa. Enviarlo no autoriza el acceso: el club revisa cada solicitud y le confirma por correo.</p>
 <div id="aviso-enlace" class="note warn" hidden><b>Enlace no válido.</b> Pida al club el enlace vigente de su torneo.</div>
@@ -41,7 +42,7 @@ button:disabled{opacity:.6;cursor:wait}
 <label class="req-m" for="razon">Razón social</label><input type="text" id="razon" maxlength="160" autocomplete="organization"></fieldset>
 
 <fieldset><legend><span class="n">02</span>Responsable y contacto</legend>
-<p class="hint">Teléfono de 10 dígitos y correo. Cada responsable recibe su propio pase.</p>
+<p class="hint">Teléfono de 10 dígitos y correo.</p>
 <div id="resp"></div><button type="button" data-add="resp">+ Agregar responsable</button></fieldset>
 
 <fieldset><legend><span class="n">03</span>Participantes</legend>
@@ -75,7 +76,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div id="err" class="note err" hidden role="alert"></div>
 <button class="primary" type="submit" id="enviar">Enviar registro</button>
 </form>
-<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Registro recibido</h2><p>Su solicitud quedó registrada con el folio <b id="folio"></b>. Enviarla no autoriza el acceso: el club la revisará y se pondrá en contacto con usted.</p></div>
+<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Registro recibido</h2><p>Su solicitud quedó registrada con el folio <b id="folio"></b>. Enviarla no autoriza el acceso: el club la revisará. El primer responsable registrado recibirá por correo la confirmación y después la respuesta. Conserve su folio.</p></div>
 </main>
 <script>
 const SB_URL='https://bomtjgryqgglxnjxrxdt.supabase.co/rest/v1/registros_patrocinio';

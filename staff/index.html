@@ -6,6 +6,7 @@
 <title>Programación de staff externo · Bellavista Golf & Country Club</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
+.logo{display:block;width:140px;max-width:45%;height:auto;margin:0 auto 14px}
 :root{--bg:#f6f5f1;--tx:#1d2a24;--mu:#5c6b63;--ac:#1f5a3d;--bd:#d6d9d2;--er:#a3271f;--ok:#1f5a3d}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
@@ -35,9 +36,9 @@ button:disabled{opacity:.6;cursor:wait}
 </head>
 <body>
 <main>
-<div class="eyebrow">Para responsables internos</div>
+<img class="logo" src="../assets/logo.png" alt="Bellavista Golf &amp; Country Club" width="140" onerror="this.hidden=true"><div class="eyebrow">Para responsables internos</div>
 <h1>Programación de staff externo</h1>
-<p class="muted">Registre a las personas externas y sus jornadas. Recursos Humanos revisa la programación y autoriza el acceso; el pase llega al correo de cada trabajador. Los campos con * son obligatorios.</p>
+<p class="muted">Registre a las personas externas y sus jornadas. Recursos Humanos revisa la programación y autoriza el acceso; quien programa recibe la respuesta por correo. Los campos con * son obligatorios.</p>
 <form id="f" novalidate>
 <div class="hp" aria-hidden="true"><label>No llenar<input type="text" id="web" tabindex="-1" autocomplete="off"></label></div>
 
@@ -61,7 +62,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div id="err" class="note err" hidden role="alert"></div>
 <button class="primary" type="submit" id="enviar">Enviar programación</button>
 </form>
-<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Programación recibida</h2><p>Su programación quedó registrada con el folio <b id="folio"></b>. Recursos Humanos la revisará; enviarla no autoriza el acceso.</p><button type="button" onclick="location.reload()">Registrar otra programación</button></div>
+<div id="listo" class="note ok" hidden><h2 style="margin-top:0">Programación recibida</h2><p>Su programación quedó registrada con el folio <b id="folio"></b>. Recursos Humanos la revisará; enviarla no autoriza el acceso. Recibirá por correo la confirmación y después la respuesta. Conserve su folio.</p><button type="button" onclick="location.reload()">Registrar otra programación</button></div>
 </main>
 <script>
 /* ===== Configuración ===== */
@@ -111,7 +112,7 @@ function persona(){const box=$('#pers');if(box.children.length>=MAX_P)return;
  const p=document.createElement('div');p.className='pers';const h=document.createElement('h3');p.appendChild(h);
  const g=document.createElement('div');g.className='grid';
  g.appendChild(campo('Nombre completo','text','nombre',{req:1,max:120}));g.appendChild(campo('Teléfono (10 dígitos)','tel','tel',{req:1,max:20}));
- g.appendChild(campo('Correo donde recibirá su pase','email','correo',{req:1,max:120}));g.appendChild(campo('Puesto o función general (opcional)','text','puesto',{max:120}));p.appendChild(g);
+ g.appendChild(campo('Correo del trabajador','email','correo',{req:1,max:120}));g.appendChild(campo('Puesto o función general (opcional)','text','puesto',{max:120}));p.appendChild(g);
  const jb=document.createElement('div');jb.className='jors';p.appendChild(jb);
  const bj=document.createElement('button');bj.type='button';bj.textContent='+ Agregar jornada';bj.onclick=()=>jornada(p);p.appendChild(bj);
  const q=document.createElement('button');q.type='button';q.className='link';q.style.marginLeft='12px';q.textContent='Quitar persona';q.onclick=()=>{p.remove();renumP()};p.appendChild(q);
@@ -133,7 +134,7 @@ $('#f').onsubmit=async e=>{e.preventDefault();err('');
   if(!nom)return err('Persona '+(pi+1)+': escriba el nombre.',el(p,'nombre'));
   if(vistos.has(norm(nom)))return err('El nombre «'+nom+'» está repetido.',el(p,'nombre'));vistos.add(norm(nom));
   const tel=val(p,'tel').replace(/\D/g,'');if(!telOk(tel))return err(n+': el teléfono debe tener 10 dígitos.',el(p,'tel'));
-  const correo=val(p,'correo');if(!mailOk(correo))return err(n+': escriba el correo donde recibirá su pase.',el(p,'correo'));
+  const correo=val(p,'correo');if(!mailOk(correo))return err(n+': escriba el correo del trabajador.',el(p,'correo'));
   const js=[...p.querySelectorAll('.jors>.jor')];if(!js.length)return err(n+': agregue al menos una jornada.',p);
   const jornadas=[];
   for(const [ji,j] of js.entries()){const k=n+', jornada '+(ji+1)+': ';

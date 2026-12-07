@@ -5,7 +5,7 @@
   --pend-bg:#fbeed2; --pend-ink:#714700; --corr-bg:#e5e8fa; --corr-ink:#2f3c99; --ok-bg:#d9efe0; --ok-ink:#17633a;
   --rej-bg:#f8dfdb; --rej-ink:#9d2c25; --can-bg:#e6e8e9; --can-ink:#454f55; --info-bg:#e3eef6; --info-ink:#1d4f73;
   --shadow:0 1px 2px rgba(20,32,26,.06),0 4px 14px rgba(20,32,26,.05);
-  --f-display:"Marcellus", "Cormorant Garamond", Georgia, serif;
+  --f-display:"Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --f-body:"Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --r:10px;
@@ -379,3 +379,11 @@ body.con-menu aside.side{top:var(--bar-h);height:calc(100vh - var(--bar-h))}
 .cal-t{min-height:40px;padding:0 12px;border:0;background:transparent;color:#1f5a3a;font-weight:600;cursor:pointer;border-radius:8px}
 .cal-t:hover{background:#f1f4f2}
 .cam-alt{margin-top:8px}
+
+/* Títulos con la misma letra que el resto del texto */
+.page-h h1,.ext-wrap h1,.modal h2,.printdoc h1,.module .ttl,.verdict .vtitle,.login h1{font-weight:600}
+/* Logotipo en documentos impresos */
+.printdoc .logo-doc{display:block;width:110px;height:auto;margin:0 auto 8px}
+/* En modo oscuro el logotipo conserva fondo claro para que se lea */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand .logo,:root:not([data-theme="light"]) .login .logo,:root:not([data-theme="light"]) .logo-form{background:#fff;border-radius:10px;padding:8px}}
+:root[data-theme="dark"] .brand .logo,:root[data-theme="dark"] .login .logo,:root[data-theme="dark"] .logo-form{background:#fff;border-radius:10px;padding:8px}
