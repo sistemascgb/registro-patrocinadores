@@ -241,6 +241,7 @@ function vCorreo() {
         <div class="field"><label for="cm-log">Logística de patrocinios</label><input type="text" id="cm-log" value="${esc(c.destinatarios.logistica)}" autocomplete="off"></div>
         <div class="field"><label for="cm-vig">Vigilancia</label><input type="text" id="cm-vig" value="${esc(c.destinatarios.vigilancia)}" autocomplete="off"></div>
       </div>
+      <div class="field" style="margin-top:10px"><label for="cm-cc">Con copia (avisos a los equipos)</label><input type="text" id="cm-cc" value="${esc(c.copia)}" placeholder="correo@cgb.mx, otro@cgb.mx" autocomplete="off"><p class="hint">Reciben copia de los avisos a Recursos Humanos, Logística y Vigilancia. No se copia en los correos a personas externas.</p></div>
       <h3 style="margin-top:18px">Qué avisos se envían</h3>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">${av}</div>
       <div class="row-actions" style="margin-top:16px"><button class="btn primary" type="submit">Guardar configuración</button></div>
@@ -249,7 +250,7 @@ function vCorreo() {
 }
 function guardarCorreoForm() {
   const av = {}; AVISOS_CORREO.forEach(([k]) => { av[k] = V('cm-a-' + k); });
-  safe(() => api.guardarCorreo(me(), { remitente: V('cm-rem'), nombre: V('cm-nom'), smtp: V('cm-smtp'), smtpPuerto: V('cm-sp'), seguridad: V('cm-seg'), pop: V('cm-pop'), popPuerto: V('cm-pp'), servicioUrl: V('cm-url'), activo: V('cm-act'), destinatarios: { rh: V('cm-rh'), logistica: V('cm-log'), vigilancia: V('cm-vig') }, avisos: av }), 'Configuración de correo guardada.');
+  safe(() => api.guardarCorreo(me(), { remitente: V('cm-rem'), nombre: V('cm-nom'), smtp: V('cm-smtp'), smtpPuerto: V('cm-sp'), seguridad: V('cm-seg'), pop: V('cm-pop'), popPuerto: V('cm-pp'), servicioUrl: V('cm-url'), activo: V('cm-act'), copia: V('cm-cc'), destinatarios: { rh: V('cm-rh'), logistica: V('cm-log'), vigilancia: V('cm-vig') }, avisos: av }), 'Configuración de correo guardada.');
 }
 
 /* ---------- Programación de staff ---------- */

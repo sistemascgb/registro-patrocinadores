@@ -160,7 +160,7 @@ const evento = id => db.eventos.find(e => e.id === id);
 const torneo = eid => db.torneos.find(t => t.eventoId === eid);
 /* Configuración de correo: solo datos NO secretos. La contraseña vive en el servicio de envío del hosting, nunca aquí. */
 const AVISOS_CORREO = [['recibida', 'Solicitud recibida (aviso a RH y confirmación al solicitante)'], ['autorizacion', 'Solicitud autorizada por RH'], ['correccion', 'RH pide una corrección'], ['rechazo', 'Solicitud rechazada'], ['pase_enviado', 'Pase de acceso enviado'], ['pase_fallido', 'El pase no se pudo enviar (aviso a RH)'], ['turno', 'Turno de descarga asignado o confirmado'], ['cancelacion', 'Cancelación (aviso a Vigilancia)']];
-const CORREO_DEF = { remitente: 'accesosbellavista@cgb.mx', nombre: 'Accesos Bellavista', smtp: 'nspro40.hostgator.mx', smtpPuerto: 465, seguridad: 'ssl', pop: 'nspro40.hostgator.mx', popPuerto: 995, servicioUrl: '', activo: false, destinatarios: { rh: '', logistica: '', vigilancia: '' }, avisos: { recibida: true, autorizacion: true, correccion: true, rechazo: true, pase_enviado: true, pase_fallido: true, turno: true, cancelacion: true } };
+const CORREO_DEF = { remitente: 'accesosbellavista@cgb.mx', nombre: 'Accesos Bellavista', smtp: 'nspro40.hostgator.mx', smtpPuerto: 465, seguridad: 'ssl', pop: 'nspro40.hostgator.mx', popPuerto: 995, servicioUrl: '', activo: false, copia: '', destinatarios: { rh: '', logistica: '', vigilancia: '' }, avisos: { recibida: true, autorizacion: true, correccion: true, rechazo: true, pase_enviado: true, pase_fallido: true, turno: true, cancelacion: true } };
 const correoCfg = () => { const s = (db && db.correo) || {}; return Object.assign({}, CORREO_DEF, s, { destinatarios: Object.assign({}, CORREO_DEF.destinatarios, s.destinatarios), avisos: Object.assign({}, CORREO_DEF.avisos, s.avisos) }); };
 const empresa = id => db.empresas.find(e => e.id === id);
 const partsDe = f => db.participantes.filter(p => p.folio === f);
@@ -443,7 +443,7 @@ const api = {
     const host = s => /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i.test(s);
     const puerto = n => Number.isInteger(n) && n > 0 && n < 65536;
     const t = x => String(x == null ? '' : x).trim();
-    const o = { remitente: t(c.remitente), nombre: t(c.nombre), smtp: t(c.smtp), smtpPuerto: Number(c.smtpPuerto), seguridad: t(c.seguridad), pop: t(c.pop), popPuerto: Number(c.popPuerto), servicioUrl: t(c.servicioUrl), activo: !!c.activo, destinatarios: {}, avisos: {} };
+    const o = { remitente: t(c.remitente), nombre: t(c.nombre), smtp: t(c.smtp), smtpPuerto: Number(c.smtpPuerto), seguridad: t(c.seguridad), pop: t(c.pop), popPuerto: Number(c.popPuerto), servicioUrl: t(c.servicioUrl), activo: !!c.activo, copia: '', destinatarios: {}, avisos: {} };
     if (!mail(o.remitente)) errs.push('Escriba una cuenta remitente válida, por ejemplo accesos@dominio.mx.');
     if (!host(o.smtp)) errs.push('Escriba el servidor de salida (SMTP).');
     if (!puerto(o.smtpPuerto)) errs.push('El puerto de salida debe ser un número entre 1 y 65535.');
@@ -452,6 +452,7 @@ const api = {
     if (o.pop && !puerto(o.popPuerto)) errs.push('El puerto de entrada debe ser un número entre 1 y 65535.');
     if (o.servicioUrl && !/^https:\/\/[^\s]+$/.test(o.servicioUrl)) errs.push('La dirección del servicio de envío debe empezar con https://.');
     [['rh', 'RH'], ['logistica', 'Logística de patrocinios'], ['vigilancia', 'Vigilancia']].forEach(([k, l]) => { const lista = t((c.destinatarios || {})[k]).split(/[,;\s]+/).filter(Boolean); if (lista.some(x => !mail(x))) errs.push('Revise los correos de ' + l + '.'); o.destinatarios[k] = lista.join(', '); });
+    const copias = t(c.copia).split(/[,;\s]+/).filter(Boolean); if (copias.some(x => !mail(x))) errs.push('Revise los correos con copia.'); o.copia = copias.join(', ');
     AVISOS_CORREO.forEach(([k]) => { o.avisos[k] = !!(c.avisos || {})[k]; });
     if (errs.length) throw new RuleError(errs.join(' '));
     db.correo = o; log(u, 'Configuración de correo actualizada', '—', 'Remitente ' + o.remitente + ' · SMTP ' + o.smtp + ':' + o.smtpPuerto + ' (' + o.seguridad + ') · avisos ' + (o.activo ? 'activados' : 'desactivados')); saveDB(); return o;
