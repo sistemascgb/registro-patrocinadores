@@ -84,7 +84,8 @@ const ABStore = (() => {
         catch (e) { if (e.status === 409) return 'conflicto'; throw e; }
       }
     }
-    db = local; publicarEventos(); return 'ok';
+    /* Importante: NO se reemplaza db por la copia enviada; lo capturado mientras se guardaba debe conservarse. */
+    publicarEventos(); return 'ok';
   }
   /* La lista de eventos del formulario de staff se mantiene sola a partir del catálogo. */
   let _evPub = '';
@@ -171,7 +172,12 @@ const ABStore = (() => {
     for (let i = 0; i < 5; i++) {
       const txt = pretty(db); if (txt === S.base) { cacheGuardar(); return; }
       const res = await enviar(txt, mensaje());
-      if (res === 'ok') { S.base = (artifactModo() || supaModo()) ? pretty(db) : txt; cacheGuardar(); setEstado('ok'); return; }
+      if (res === 'ok') {
+        S.base = artifactModo() ? pretty(db) : txt; cacheGuardar();
+        /* Si hubo cambios mientras se enviaba, se envían enseguida; solo entonces se muestra "Guardado". */
+        if (supaModo() && pretty(db) !== S.base) { i = -1; continue; }
+        setEstado('ok'); return;
+      }
       const rem = await traerRemoto();
       if (!rem) { S.sha = null; continue; }
       db = fusionar(S.base ? JSON.parse(S.base) : null, db, rem.db); S.sha = rem.sha; S.base = pretty(rem.db); cacheGuardar();
@@ -182,7 +188,12 @@ const ABStore = (() => {
   async function traer() {
     await empujar(); if (!supaModo()) await subirPendientes();
     const rem = await traerRemoto(); if (!rem) return;
-    if (rem.sha !== S.sha) { db = rem.db; S.sha = rem.sha; S.base = pretty(db); cacheGuardar(); if (S.onChange) S.onChange(); }
+    if (rem.sha !== S.sha) {
+      /* Si se capturó algo mientras llegaban los datos, se fusiona con lo del servidor en vez de pisarlo. */
+      const local = supaModo() && S.base !== null && pretty(db) !== S.base;
+      db = local ? fusionar(JSON.parse(S.base), db, rem.db) : rem.db; S.sha = rem.sha; S.base = pretty(rem.db); cacheGuardar(); if (S.onChange) S.onChange();
+      if (local) await empujar();
+    }
     setEstado('ok');
     if (supaModo() && S.alTraer) { try { await S.alTraer(); } catch (e) { console.warn('alTraer', e); } }
   }
