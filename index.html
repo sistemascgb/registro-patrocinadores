@@ -101,7 +101,10 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>fila(b.dataset.
 fila('resp');
 const radio=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value==='si':null};
 ['mont','apoyo'].forEach(n=>document.querySelectorAll(`input[name=${n}]`).forEach(r=>r.onchange=()=>{$('#'+n+'-d').hidden=radio(n)!==true;}));
-if(!evento){$('#aviso-enlace').hidden=false}else{$('#titulo').textContent=evento;$('#f').hidden=false;}
+if(!evento){$('#aviso-enlace').hidden=false}else{
+ /* El título muestra el nombre del torneo que viene en el enlace; nunca el código interno. */
+ const nom=(new URLSearchParams(location.search).get('nombre')||'').trim().slice(0,90),esCodigo=/^[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}$/i.test(evento);
+ $('#titulo').textContent=nom||(esCodigo?'Registro para el torneo':evento);$('#f').hidden=false;}
 function err(m){const e=$('#err');e.textContent=m;e.hidden=!m;if(m)e.scrollIntoView({block:'center'});}
 const mailOk=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 $('#f').onsubmit=async e=>{e.preventDefault();err('');
