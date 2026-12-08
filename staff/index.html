@@ -122,6 +122,11 @@ $('#add-p').onclick=persona;persona();cargarEventos();
 function err(m,el){const e=$('#err');e.textContent=m;e.hidden=!m;document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));if(m){if(el){el.classList.add('bad');try{el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}catch(_){}}else e.scrollIntoView({block:'center'});}return false;}
 const val=(root,n)=>{const i=root.querySelector(`[data-n=${n}]`);return i?i.value.trim():'';};
 const el=(root,n)=>root.querySelector(`[data-n=${n}]`);
+/* Cada envío lleva un identificador único: si se repite sin cambios, la base no lo guarda dos veces */
+let ENVIO=null;
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+function envio(firma,prefijo){if(!ENVIO||ENVIO.firma!==firma)ENVIO={firma,id:uuid(),folio:prefijo+Date.now().toString(36).toUpperCase()};return ENVIO;}
+const repetido=async r=>r.status===409&&(await r.json().catch(()=>({}))).code==='23505';
 $('#f').onsubmit=async e=>{e.preventDefault();err('');
  if($('#web').value)return;
  if(!$('#depto').value)return err('Elija el departamento.',$('#depto'));
@@ -151,10 +156,11 @@ $('#f').onsubmit=async e=>{e.preventDefault();err('');
   personas.push({nueva:{nombre:nom,tel,correo,puesto:val(p,'puesto'),idNomina:'',tipoNomina:''},correoPase:correo,jornadas});
  }
  if(!$('#priv').checked)return err('Acepte el Aviso de Privacidad para enviar la programación.',$('#priv'));
- const datos={tipo:'staff',departamento:$('#depto').value,mes:primera.slice(0,7),motivo:$('#motivo').value.trim(),responsable:{nombre:$('#rnom').value.trim(),correo:$('#rmail').value.trim()},personas,origen:'formulario-externo',folio:'EXT-ST-'+Date.now().toString(36).toUpperCase()};
+ const datos={tipo:'staff',departamento:$('#depto').value,mes:primera.slice(0,7),motivo:$('#motivo').value.trim(),responsable:{nombre:$('#rnom').value.trim(),correo:$('#rmail').value.trim()},personas,origen:'formulario-externo',folio:''};
+ const E=envio(JSON.stringify(datos),'EXT-ST-');datos.folio=E.folio;
  const b=$('#enviar');b.disabled=true;b.textContent='Enviando…';
- try{const r=await fetch(`${SB}/rest/v1/registros_staff`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({datos})});
-  if(!r.ok)throw new Error('HTTP '+r.status);
+ try{const r=await fetch(`${SB}/rest/v1/registros_staff`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:E.id,datos})});
+  if(!r.ok&&!await repetido(r))throw new Error('HTTP '+r.status);
   $('#f').hidden=true;$('#folio').textContent=datos.folio;$('#listo').hidden=false;window.scrollTo({top:0});
  }catch(x){console.error(x);err('No se pudo enviar la programación. Revise su conexión e intente de nuevo. Si el problema continúa, avise al club.');b.disabled=false;b.textContent='Enviar programación';}
 };

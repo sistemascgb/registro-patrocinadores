@@ -181,6 +181,11 @@ $('#ine').onchange=async()=>{const f=$('#ine').files[0];if(!f)return;
 function err(m,el){const e=$('#err');e.textContent=m;e.hidden=!m;$$('.bad').forEach(x=>x.classList.remove('bad'));if(m){if(el){el.classList.add('bad');try{el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}catch(_){}}else e.scrollIntoView({block:'center'});}return false;}
 const v=id=>$('#'+id).value.trim();
 const aplica=id=>!$('#na-'+id).checked&&!$('#s'+({merc:'07',eq:'08',veh:'09',ine:'10'})[id]).hidden;
+/* Cada envío lleva un identificador único: si se repite sin cambios, la base no lo guarda dos veces */
+let ENVIO=null;
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+function envio(firma,prefijo){if(!ENVIO||ENVIO.firma!==firma)ENVIO={firma,id:uuid(),folio:prefijo+Date.now().toString(36).toUpperCase()};return ENVIO;}
+const repetido=async r=>r.status===409&&(await r.json().catch(()=>({}))).code==='23505';
 $('#f').onsubmit=async e=>{e.preventDefault();err('');
  if($('#web').value)return;                                   /* trampa para robots */
  const mod=(document.querySelector('input[name=mod]:checked')||{}).value;
@@ -235,15 +240,15 @@ $('#f').onsubmit=async e=>{e.preventDefault();err('');
  const conFoto=FOTO_INE&&aplica('ine');
  if(conFoto&&!FOTO)return err('Cargue la foto de la identificación del responsable, o active «No aplica».',$('#ine'));
  if(!$('#priv').checked)return err('Acepte el Aviso de Privacidad para enviar la solicitud.',$('#priv'));
- const id=crypto.randomUUID();
- sec.identificacion=conFoto?{aplica:true,frente:{path:id+'/frente.jpg',nombre:FOTO.nombre}}:{aplica:false};
- const datos={tipo:'proveedor',modalidad:mod,empresa:{razon:v('razon')},contacto:{nombre:v('cnom'),correo:v('cmail'),tel:v('ctel').replace(/\D/g,'')},recibe:{area:v('rarea'),persona:v('rper')},fini:fi,ffin:ff,hini:v('hini'),hfin:v('hfin'),personas,secciones:sec,obs:v('obs'),origen:'formulario-externo',folio:'EXT-PV-'+Date.now().toString(36).toUpperCase()};
+ sec.identificacion=conFoto?{aplica:true,frente:{path:'',nombre:FOTO.nombre}}:{aplica:false};
+ const datos={tipo:'proveedor',modalidad:mod,empresa:{razon:v('razon')},contacto:{nombre:v('cnom'),correo:v('cmail'),tel:v('ctel').replace(/\D/g,'')},recibe:{area:v('rarea'),persona:v('rper')},fini:fi,ffin:ff,hini:v('hini'),hfin:v('hfin'),personas,secciones:sec,obs:v('obs'),origen:'formulario-externo',folio:''};
+ const E=envio(JSON.stringify(datos)+(conFoto?FOTO.url:''),'EXT-PV-'),id=E.id;datos.folio=E.folio;if(conFoto)sec.identificacion.frente.path=id+'/frente.jpg';
  const b=$('#enviar');b.disabled=true;b.textContent='Enviando…';let paso='foto';
  try{
-  if(conFoto){const r=await fetch(`${SB}/storage/v1/object/ine-proveedores/${id}/frente.jpg`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:FOTO.blob});if(!r.ok)throw new Error('foto HTTP '+r.status);}
+  if(conFoto){const r=await fetch(`${SB}/storage/v1/object/ine-proveedores/${id}/frente.jpg`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:FOTO.blob});if(!r.ok&&r.status!==409&&(await r.json().catch(()=>({}))).statusCode!=='409')throw new Error('foto HTTP '+r.status);}
   paso='registro';
   const r=await fetch(`${SB}/rest/v1/registros_proveedor`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,datos})});
-  if(!r.ok)throw new Error('registro HTTP '+r.status);
+  if(!r.ok&&!await repetido(r))throw new Error('registro HTTP '+r.status);
   $('#f').hidden=true;$('#folio').textContent=datos.folio;$('#listo').hidden=false;window.scrollTo({top:0});
  }catch(x){console.error(paso,x);err(paso==='foto'?'No se pudo guardar la foto de la identificación. Intente con una imagen más ligera o active «No aplica» y preséntela al ingresar.':'No se pudo enviar la solicitud. Revise su conexión e intente de nuevo. Si el problema continúa, avise al club.');b.disabled=false;b.textContent='Enviar solicitud';}
 };

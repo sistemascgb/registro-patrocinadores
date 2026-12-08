@@ -107,6 +107,11 @@ if(!evento){$('#aviso-enlace').hidden=false}else{
  $('#titulo').textContent=nom||(esCodigo?'Registro para el torneo':evento);$('#f').hidden=false;}
 function err(m){const e=$('#err');e.textContent=m;e.hidden=!m;if(m)e.scrollIntoView({block:'center'});}
 const mailOk=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+/* Cada envío lleva un identificador único: si se repite sin cambios, la base no lo guarda dos veces */
+let ENVIO=null;
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+function envio(firma,prefijo){if(!ENVIO||ENVIO.firma!==firma)ENVIO={firma,id:uuid(),folio:prefijo+Date.now().toString(36).toUpperCase()};return ENVIO;}
+const repetido=async r=>r.status===409&&(await r.json().catch(()=>({}))).code==='23505';
 $('#f').onsubmit=async e=>{e.preventDefault();err('');
  if(!$('#razon').value.trim())return err('Escriba la razón social.');
  const resp=leer('resp').map(p=>({...p,tel:(p.tel||'').replace(/\D/g,''),responsable:true}));
@@ -120,10 +125,11 @@ $('#f').onsubmit=async e=>{e.preventDefault();err('');
  if(rm&&!$('#mont-desc').value.trim())return err('Describa qué va a instalar.');
  if(ra&&!$('#apoyo-txt').value.trim())return err('Indique qué apoyo requiere.');
  if(!$('#priv').checked)return err('Acepte el aviso de privacidad.');
- const datos={empresa:{razon:$('#razon').value.trim()},personas:resp.concat(part),idConfirmada:true,vehiculos:leer('veh'),objetosCampo:leer('obj').map(m=>({...m,cant:+m.cant||1})),montaje:{v:2,realiza:rm,descripcion:rm?$('#mont-desc').value.trim():'',descarga:rd,apoyo:ra,apoyoDetalle:ra?$('#apoyo-txt').value.trim():''},obs:$('#obs').value.trim(),origen:'formulario-externo',folio:'EXT-'+Date.now().toString(36).toUpperCase()};
+ const datos={empresa:{razon:$('#razon').value.trim()},personas:resp.concat(part),idConfirmada:true,vehiculos:leer('veh'),objetosCampo:leer('obj').map(m=>({...m,cant:+m.cant||1})),montaje:{v:2,realiza:rm,descripcion:rm?$('#mont-desc').value.trim():'',descarga:rd,apoyo:ra,apoyoDetalle:ra?$('#apoyo-txt').value.trim():''},obs:$('#obs').value.trim(),origen:'formulario-externo',folio:''};
+ const E=envio(JSON.stringify({evento,datos}),'EXT-');datos.folio=E.folio;
  const b=$('#enviar');b.disabled=true;b.textContent='Enviando…';
- try{const r=await fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({evento,datos})});
-  if(!r.ok)throw new Error('HTTP '+r.status);
+ try{const r=await fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:E.id,evento,datos})});
+  if(!r.ok&&!await repetido(r))throw new Error('HTTP '+r.status);
   const folio=datos.folio;
   $('#f').hidden=true;$('#folio').textContent=folio;$('#listo').hidden=false;window.scrollTo({top:0});
  }catch(x){err('No se pudo enviar el registro. Revise su conexión e intente de nuevo. Si el problema continúa, avise al club.');b.disabled=false;b.textContent='Enviar registro';}
