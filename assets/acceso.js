@@ -63,8 +63,13 @@ const Acceso = (() => {
       if (a.length < 8) return e('La contraseña debe tener al menos 8 caracteres.');
       if (a !== b) return e('Las dos contraseñas no coinciden.');
       const g = d.querySelector('#cc-g'); g.disabled = true; g.textContent = 'Guardando…';
-      try { await Supa.funcion('usuarios', { accion: 'cambiar_mi_clave', password: a }); await Supa.renovar(); d.remove(); if (alTerminar) alTerminar(); }
-      catch (ex) { g.disabled = false; g.textContent = 'Guardar contraseña'; e(ex.message || 'No se pudo cambiar la contraseña.'); }
+      const usuario = Supa.meta().usuario;
+      try { await Supa.funcion('usuarios', { accion: 'cambiar_mi_clave', password: a }); }
+      catch (ex) { g.disabled = false; g.textContent = 'Guardar contraseña'; e(ex.message || 'No se pudo cambiar la contraseña.'); return; }
+      /* Al cambiar la contraseña el servidor cierra la sesión anterior: se inicia una nueva con la contraseña recién elegida. */
+      try { await Supa.iniciar(usuario, a); }
+      catch (ex) { Supa.salir(); alert('Su contraseña se cambió. Inicie sesión con la nueva.'); location.reload(); return; }
+      d.remove(); if (alTerminar) alTerminar(); else if (typeof toast === 'function') toast('Contraseña actualizada.');
     };
     d.querySelector('#cc-1').focus();
   }
