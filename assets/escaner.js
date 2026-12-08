@@ -40,7 +40,7 @@
     if (caja) { caja.remove(); caja = null; }
   }
   function leido(texto) {
-    const t = String(texto || '').trim();
+    const t = String(texto || '').trim().replace(/^ACCESOS-BV:/i, ''); /* el QR del pase trae este prefijo */
     if (!esNuestro(t)) { aviso('Ese código no es de Accesos Bellavista. Acerque el QR del registro.'); return false; }
     cerrar(); if (navigator.vibrate) navigator.vibrate(120);
     if (!/#qr=|^(EXT|PRV|PAT|STF)-/i.test(t)) { ui.view = 'caseta'; ui.tab = 'qr'; } /* una referencia de pase se muestra en «Validar QR» */
