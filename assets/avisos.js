@@ -26,6 +26,15 @@
     if (correo) { base({ tipo, para: correo, folio, ext: true, texto: `Respuesta de RH sobre ${folio} para quien llenó el formulario.` }); programar(db.notifs[0].id); saveDB(); }
     return s;
   };
+  /* Quien llenó el formulario público también se entera de la cancelación. */
+  const cancelarBase = api.cancelar;
+  api.cancelar = function (u, folio) {
+    const r = cancelarBase.apply(this, arguments);
+    const s = solByFolio(folio);
+    const correo = s && s.extId ? registrante(s) : '';
+    if (correo) { base({ tipo: 'cancelacion', para: correo, folio, ext: true, texto: `Cancelación de ${folio} para quien llenó el formulario.` }); programar(db.notifs[0].id); saveDB(); }
+    return r;
+  };
 
   function destino(n, s) {
     if (n.ext) return { para: n.para };
