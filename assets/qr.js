@@ -36,6 +36,15 @@
       const dentro = dentroAhora(s.folio, p.personaId); const v = vigencia(s, p.personaId, today(), nowHM(), u.puerta);
       return { p, per: persona(p.personaId), dentro, v };
     });
+    /* Paquetería sin personas: no se autoriza un ingreso, se recibe la entrega en caseta. */
+    if (s.paq && !gente.length) {
+      const r = s.paq.recibido; const esperada = !r && s.estado === 'autorizado' && cubreHoy(s);
+      const dic = r ? aviso('v-warn', 'Entrega ya recibida', esc(`Registrada por ${r.por} · ${fmtDT(r.cuando)}`))
+        : esperada ? `<div class="verdict v-ok" role="status"><div class="vtitle">Entrega esperada hoy</div><div>Reciba el paquete en caseta. <b>El código no autoriza el ingreso del repartidor.</b></div></div>`
+          : aviso('v-no', s.estado === 'cancelado' ? 'Cancelado' : 'Entrega no autorizada hoy', esc(s.estado === 'autorizado' ? 'La fecha de hoy está fuera de las fechas autorizadas.' : 'Estado: ' + ESTADOS[s.estado][0]));
+      return cab + dic + `<div class="card"><dl class="kv"><dt>Folio del club</dt><dd>${folioTxt(u, s.folio)}</dd><dt>Empresa</dt><dd>${esc(nombreSol(s))}</dd><dt>Paquetería</dt><dd>${esc(s.paqueteriaEmpresa || '—')}</dd><dt>Guía o referencia</dt><dd class="mono">${esc(s.paq.guia)}</dd><dt>Paquetes</dt><dd>${esc(String(s.paq.bultos || '—'))}</dd><dt>Recibe</dt><dd>${esc(s.recibe.area + ' · ' + s.recibe.persona)}</dd></dl></div>` +
+        (esperada && can(u, 'paq.recibir') ? `<div class="row-actions"><button class="btn ok big" data-act="paq" data-f="${esc(s.folio)}">Registrar recepción</button></div>` : '');
+    }
     const alguno = gente.some(x => x.v.ok);
     const motivo = s.estado === 'autorizado' ? (gente[0] ? gente[0].v.motivo : 'Sin personas registradas') : 'Estado: ' + ESTADOS[s.estado][0];
     const dictamen = alguno ? `<div class="verdict ${gente.some(x => x.v.avisos.length) ? 'v-warn' : 'v-ok'}" role="status"><div class="vtitle">Permiso vigente hoy</div><div>Compare cada nombre con su <b>identificación oficial</b>.</div></div>`

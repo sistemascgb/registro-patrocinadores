@@ -81,9 +81,8 @@ button:disabled{opacity:.6;cursor:wait}
 </div></div>
 <div id="per"></div><button type="button" data-add="per">+ Agregar persona</button></fieldset>
 
-<fieldset id="s06"><legend><span class="n">06</span>Entrega por paquetería</legend>
-<div class="na"><label><input type="checkbox" data-na="paq" id="na-paq" checked> No aplica</label></div>
-<div id="b-paq" class="off"><p class="hint">Se llena si la visita es por paquetería.</p>
+<fieldset id="s06" hidden><legend><span class="n">06</span>Entrega por paquetería</legend>
+<div id="b-paq"><p class="hint">Datos de la entrega que se espera.</p>
 <div class="grid">
 <div><label class="req-m" for="guia">Guía o referencia</label><input type="text" id="guia" maxlength="80"></div>
 <div><label class="req-m" for="paqueteria">Empresa de paquetería</label><input type="text" id="paqueteria" maxlength="80"></div>
@@ -158,7 +157,10 @@ $$('[data-add]').forEach(b=>b.onclick=()=>fila(b.dataset.add));
 /* "No aplica" */
 function na(id,on){const b=$('#b-'+id);if(b)b.classList.toggle('off',on);}
 $$('[data-na]').forEach(c=>{c.onchange=()=>na(c.dataset.na,c.checked);na(c.dataset.na,c.checked);});
-$$('input[name=mod]').forEach(r=>r.onchange=()=>{const p=r.value==='paqueteria';$('#s05').hidden=p;$('#s09').hidden=p;$('#paqnote').hidden=!p;$('#na-paq').checked=!p;na('paq',!p);});
+/* La sección de paquetería solo existe en visitas de paquetería; los números se acomodan según lo visible */
+function numerar(){$$('#f fieldset').filter(f=>!f.hidden).forEach((f,i)=>{const n=f.querySelector('legend .n');if(n)n.textContent=String(i+1).padStart(2,'0');});}
+function porTipo(){const r=document.querySelector('input[name=mod]:checked'),p=!!r&&r.value==='paqueteria';$('#s05').hidden=p;$('#s09').hidden=p;$('#s06').hidden=!p;$('#paqnote').hidden=!p;numerar();}
+$$('input[name=mod]').forEach(r=>r.onchange=porTipo);porTipo();
 /* Foto de identificación: se comprime en el navegador (lado mayor 1600 px) */
 let FOTO=null;
 function quitarFoto(){if(FOTO&&FOTO.url)URL.revokeObjectURL(FOTO.url);FOTO=null;$('#prev').textContent='';$('#ine-q').hidden=true;$('#ine').value='';}
@@ -178,7 +180,7 @@ $('#ine').onchange=async()=>{const f=$('#ine').files[0];if(!f)return;
 /* Validación y envío */
 function err(m,el){const e=$('#err');e.textContent=m;e.hidden=!m;$$('.bad').forEach(x=>x.classList.remove('bad'));if(m){if(el){el.classList.add('bad');try{el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}catch(_){}}else e.scrollIntoView({block:'center'});}return false;}
 const v=id=>$('#'+id).value.trim();
-const aplica=id=>!$('#na-'+id).checked&&!$('#s'+({paq:'06',merc:'07',eq:'08',veh:'09',ine:'10'})[id]).hidden;
+const aplica=id=>!$('#na-'+id).checked&&!$('#s'+({merc:'07',eq:'08',veh:'09',ine:'10'})[id]).hidden;
 $('#f').onsubmit=async e=>{e.preventDefault();err('');
  if($('#web').value)return;                                   /* trampa para robots */
  const mod=(document.querySelector('input[name=mod]:checked')||{}).value;
@@ -246,6 +248,7 @@ $('#f').onsubmit=async e=>{e.preventDefault();err('');
  }catch(x){console.error(paso,x);err(paso==='foto'?'No se pudo guardar la foto de la identificación. Intente con una imagen más ligera o active «No aplica» y preséntela al ingresar.':'No se pudo enviar la solicitud. Revise su conexión e intente de nuevo. Si el problema continúa, avise al club.');b.disabled=false;b.textContent='Enviar solicitud';}
 };
 </script>
+<script src="../assets/fecha.js?v=20261207d"></script>
 <script src="../assets/qrcode.min.js?v=20261207c"></script>
 <script src="../assets/qr-comun.js?v=20261207c"></script>
 <script src="../assets/qr-folio.js?v=20261207c"></script>

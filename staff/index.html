@@ -95,7 +95,7 @@ function llenarEventos(sel){const cur=sel.value;sel.textContent='';
 /* Personas y jornadas */
 function campo(lbl,tipo,n,opts={}){const w=document.createElement('div');const l=document.createElement('label');l.textContent=lbl;if(opts.req)l.className='req-m';let i;
  if(tipo==='select'){i=document.createElement('select');}else{i=document.createElement('input');i.type=tipo==='fecha'?'text':tipo;i.maxLength=opts.max||160;}
- i.dataset.n=n;if(tipo==='fecha'){i.inputMode='numeric';i.maxLength=10;i.placeholder='dd/mm/aaaa';i.autocomplete='off';maskFecha(i);}
+ i.dataset.n=n;if(tipo==='fecha'){i.setAttribute('data-fecha','');i.inputMode='numeric';i.maxLength=10;i.placeholder='dd/mm/aaaa';i.autocomplete='off';maskFecha(i);}
  if(opts.ph)i.placeholder=opts.ph;l.appendChild(i);w.appendChild(l);return w;}
 function jornada(pers){const box=pers.querySelector('.jors');if(box.children.length>=MAX_J)return;
  const d=document.createElement('div');d.className='jor';const h=document.createElement('h4');d.appendChild(h);
@@ -159,6 +159,7 @@ $('#f').onsubmit=async e=>{e.preventDefault();err('');
  }catch(x){console.error(x);err('No se pudo enviar la programación. Revise su conexión e intente de nuevo. Si el problema continúa, avise al club.');b.disabled=false;b.textContent='Enviar programación';}
 };
 </script>
+<script src="../assets/fecha.js?v=20261207d"></script>
 <script src="../assets/qrcode.min.js?v=20261207c"></script>
 <script src="../assets/qr-comun.js?v=20261207c"></script>
 <script src="../assets/qr-folio.js?v=20261207c"></script>
