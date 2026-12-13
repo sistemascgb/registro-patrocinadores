@@ -195,7 +195,9 @@ const ABStore = (() => {
       if (local) await empujar();
     }
     setEstado('ok');
-    if (supaModo() && S.alTraer) { try { await S.alTraer(); } catch (e) { console.warn('alTraer', e); } }
+    /* v33 · Se lanza SIN esperar: la importación llama a guardarAhora(), que se forma en esta misma cola.
+       Si la cola la esperara, ninguno avanzaría y dejaría de guardarse todo. */
+    if (supaModo() && S.alTraer) Promise.resolve().then(() => S.alTraer()).catch(e => console.warn('alTraer', e));
   }
   const sincronizar = () => enCola(async () => { await traer(); });
   const actualizar = () => cola = cola.then(async () => { try { await traer(); } catch (e) { manejar(e); } });
